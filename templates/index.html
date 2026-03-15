@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Repostería — Pedidos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream:#fdf6ee; --rose:#e8b4a0; --rose-dark:#c47c62;
+      --brown:#5c3d2e; --brown-light:#8b6355; --gold:#d4a853; --white:#fff9f4;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background-color:var(--cream);background-image:radial-gradient(ellipse at 20% 0%,rgba(232,180,160,.25) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(212,168,83,.15) 0%,transparent 60%);font-family:'Lato',sans-serif;color:var(--brown);min-height:100vh;padding:2rem 1rem 4rem;}
+
+    header{text-align:center;margin-bottom:2.5rem;animation:fadeDown .8s ease both;}
+    .logo-icon{display:block;margin:0 auto .8rem;width:140px;height:140px;object-fit:contain;animation:pop .6s .3s ease both;filter:drop-shadow(0 4px 12px rgba(92,61,46,.18));}
+    header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,6vw,3.2rem);font-weight:700;color:var(--brown);line-height:1.1;}
+    header h1 em{font-style:italic;color:var(--rose-dark);}
+    header p{margin-top:.6rem;font-weight:300;font-size:1rem;color:var(--brown-light);letter-spacing:.08em;text-transform:uppercase;}
+    .divider{width:80px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1rem auto 0;}
+
+    .card{background:var(--white);border-radius:20px;box-shadow:0 8px 40px rgba(92,61,46,.10),0 2px 8px rgba(92,61,46,.06);max-width:620px;margin:0 auto;padding:2.5rem 2rem 2rem;animation:fadeUp .9s .2s ease both;}
+
+    .section{margin-bottom:2rem;}
+    .section-title{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700;color:var(--brown);margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem;}
+    .section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--rose),transparent);}
+
+    /* Radio / checkbox cards base */
+    .radio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;}
+    .turno-grid,.cobertura-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+    .tamano-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+    .relleno-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem;}
+    .agregado-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:.6rem;}
+
+    /* Card genérica */
+    .radio-card input[type="radio"],.relleno-card input[type="checkbox"],.agregado-card input[type="radio"],.tamano-card input[type="radio"],.turno-card input[type="radio"],.cobertura-card input[type="radio"]{display:none;}
+    .radio-card label,.relleno-card label,.agregado-card label,.tamano-card label,.turno-card label,.cobertura-card label{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.9rem .6rem;border:2px solid #e8ddd6;border-radius:14px;cursor:pointer;transition:all .25s ease;background:var(--cream);text-align:center;}
+    .radio-card input:checked+label,.relleno-card input:checked+label,.agregado-card input:checked+label,.tamano-card input:checked+label,.turno-card input:checked+label,.cobertura-card input:checked+label{border-color:var(--rose-dark);background:#fdf0eb;box-shadow:0 4px 16px rgba(196,124,98,.18);transform:translateY(-2px);}
+
+    .radio-card label .img-wrap{width:80px;height:80px;border-radius:50%;overflow:hidden;border:3px solid #e8ddd6;transition:border-color .25s;background:#f0e8e0;display:flex;align-items:center;justify-content:center;font-size:2.2rem;}
+    .radio-card label .img-wrap img{width:100%;height:100%;object-fit:cover;}
+    .radio-card input:checked+label .img-wrap{border-color:var(--rose-dark);}
+    .cake-name{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--brown);}
+    .cake-desc{font-size:.72rem;color:var(--brown-light);font-weight:300;}
+
+    .t-icono,.turno-icon,.cob-icono,.ag-icono,.r-icono{font-size:1.4rem;}
+    .t-nombre,.turno-nombre,.cob-nombre,.ag-nombre,.r-nombre{font-family:'Playfair Display',serif;font-size:.88rem;font-weight:700;color:var(--brown);}
+    .t-precio,.r-costo{font-size:.78rem;color:var(--rose-dark);font-weight:700;}
+    .turno-hora{font-size:.75rem;color:var(--brown-light);font-weight:300;}
+
+    /* Secciones ocultas */
+    .hidden{display:none!important;}
+    .slide-in{animation:slideDown .35s ease both;}
+
+    /* Caja de agregados/cobertura */
+    .sub-box{background:var(--cream);border:1px solid #e8ddd6;border-radius:14px;padding:1rem 1rem .8rem;margin-top:.8rem;}
+    .sub-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--brown);margin-bottom:.6rem;}
+    .sub-hint{font-size:.78rem;color:var(--brown-light);font-style:italic;margin-bottom:.5rem;}
+
+    input[type="date"]{width:100%;padding:.85rem 1rem;border:2px solid #e8ddd6;border-radius:12px;background:var(--cream);font-family:'Lato',sans-serif;font-size:.95rem;color:var(--brown);outline:none;transition:border-color .2s,box-shadow .2s;}
+    input[type="date"]:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(196,124,98,.12);}
+
+    .input-wrap{position:relative;}
+    .input-icon{position:absolute;left:1rem;top:50%;transform:translateY(-50%);font-size:1.1rem;pointer-events:none;}
+    input[type="text"]{width:100%;padding:.85rem 1rem .85rem 2.8rem;border:2px solid #e8ddd6;border-radius:12px;background:var(--cream);font-family:'Lato',sans-serif;font-size:.95rem;color:var(--brown);outline:none;transition:border-color .2s,box-shadow .2s;}
+    input[type="text"]:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(196,124,98,.12);}
+    input[type="text"]::placeholder{color:#c4b0a6;font-weight:300;}
+
+    .select-wrap{position:relative;}
+    .select-wrap::after{content:'▾';position:absolute;right:1rem;top:50%;transform:translateY(-50%);color:var(--rose-dark);pointer-events:none;}
+    select{width:100%;padding:.8rem 2.5rem .8rem 1rem;border:2px solid #e8ddd6;border-radius:12px;background:var(--cream);font-family:'Lato',sans-serif;font-size:.95rem;color:var(--brown);appearance:none;cursor:pointer;outline:none;transition:border-color .2s,box-shadow .2s;}
+    select:focus{border-color:var(--rose-dark);box-shadow:0 0 0 3px rgba(196,124,98,.12);}
+
+    .btn-submit{width:100%;padding:1rem;margin-top:.5rem;background:linear-gradient(135deg,var(--rose-dark),var(--brown));color:#fff9f4;font-family:'Playfair Display',serif;font-size:1.1rem;font-style:italic;border:none;border-radius:14px;cursor:pointer;letter-spacing:.04em;transition:transform .2s,box-shadow .2s,filter .2s;box-shadow:0 4px 20px rgba(196,124,98,.35);}
+    .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(196,124,98,.45);filter:brightness(1.05);}
+    .btn-submit:active{transform:translateY(0);}
+
+    footer{text-align:center;margin-top:2rem;font-size:.8rem;color:var(--brown-light);font-weight:300;opacity:.7;}
+
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp  {from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)}}
+    @keyframes pop     {0%{transform:scale(.5);opacity:0}80%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:480px){.card{padding:1.8rem 1.2rem;}.radio-grid{grid-template-columns:1fr 1fr;}.relleno-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+
+<header>
+  <img class="logo-icon" src="{{ url_for('static', filename='img/Logo.jpg') }}" alt="Logo repostería"/>
+  <h1>Tu pedido, <em>hecho con amor</em></h1>
+  <p>Repostería artesanal</p>
+  <div class="divider"></div>
+</header>
+
+<div class="card">
+  <form action="/pedido" method="post">
+
+    <!-- Nombre -->
+    <div class="section">
+      <div class="section-title">👤 Tu nombre</div>
+      <div class="input-wrap">
+        <span class="input-icon">✦</span>
+        <input type="text" name="nombre" placeholder="¿Cómo te llamás?" required/>
+      </div>
+    </div>
+
+    <!-- Fecha -->
+    <div class="section">
+      <div class="section-title">📅 Fecha de retiro</div>
+      <input type="date" name="fecha_retiro" required/>
+    </div>
+
+    <!-- Turno -->
+    <div class="section">
+      <div class="section-title">🕐 Turno de retiro</div>
+      <div class="turno-grid">
+        <div class="turno-card">
+          <input type="radio" name="turno" id="turno_manana" value="Mañana (antes de las 12hs)" required/>
+          <label for="turno_manana"><span class="turno-icon">🌅</span><span class="turno-nombre">Mañana</span><span class="turno-hora">Antes de las 12:00 hs</span></label>
+        </div>
+        <div class="turno-card">
+          <input type="radio" name="turno" id="turno_tarde" value="Tarde (después de las 12hs)"/>
+          <label for="turno_tarde"><span class="turno-icon">🌇</span><span class="turno-nombre">Tarde</span><span class="turno-hora">Después de las 12:00 hs</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Torta -->
+    <div class="section">
+      <div class="section-title">🍰 Elegí tu torta</div>
+      <div class="radio-grid">
+        <div class="radio-card">
+          <input type="radio" name="torta" id="biz_vainilla" value="Bizcochuelo Vainilla" data-tipo="bizcochuelo" required/>
+          <label for="biz_vainilla">
+            <div class="img-wrap"><img src="{{ url_for('static', filename='img/Bizcochuelo.jpg') }}" alt="Bizcochuelo Vainilla"/></div>
+            <span class="cake-name">Bizcochuelo Vainilla</span><span class="cake-desc">Clásica & irresistible</span>
+          </label>
+        </div>
+        <div class="radio-card">
+          <input type="radio" name="torta" id="biz_chocolate" value="Bizcochuelo Chocolate" data-tipo="bizcochuelo"/>
+          <label for="biz_chocolate">
+            <div class="img-wrap">🎂</div>
+            <span class="cake-name">Bizcochuelo Chocolate</span><span class="cake-desc">Intensa & golosa</span>
+          </label>
+        </div>
+        <div class="radio-card">
+          <input type="radio" name="torta" id="hojaldre" value="Hojaldre" data-tipo="fria"/>
+          <label for="hojaldre">
+            <div class="img-wrap">🎂</div>
+            <span class="cake-name">Hojaldre</span><span class="cake-desc">Crocante y sabrosa</span>
+          </label>
+        </div>
+        <div class="radio-card">
+          <input type="radio" name="torta" id="maria_luisa" value="Maria Luisa" data-tipo="fria"/>
+          <label for="maria_luisa">
+            <div class="img-wrap">🎂</div>
+            <span class="cake-name">Maria Luisa</span><span class="cake-desc">Crujiente & deliciosa</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tamaño -->
+    <div class="section hidden" id="section-tamano">
+      <div class="section-title">📐 Tamaño</div>
+      <div class="tamano-grid hidden" id="tamanos-bizcochuelo">
+        <div class="tamano-card"><input type="radio" name="tamano" id="t15" value="15 personas"/><label for="t15"><span class="t-icono">🎂</span><span class="t-nombre">15 personas</span><span class="t-precio">{{ precios.bizcochuelo["15 personas"] | int | format_miles }}</span></label></div>
+        <div class="tamano-card"><input type="radio" name="tamano" id="t20" value="20 personas"/><label for="t20"><span class="t-icono">🎂</span><span class="t-nombre">20 personas</span><span class="t-precio">{{ precios.bizcochuelo["20 personas"] | int | format_miles }}</span></label></div>
+        <div class="tamano-card"><input type="radio" name="tamano" id="t25" value="25-30 personas"/><label for="t25"><span class="t-icono">🎂</span><span class="t-nombre">25–30 personas</span><span class="t-precio">{{ precios.bizcochuelo["25-30 personas"] | int | format_miles }}</span></label></div>
+        <div class="tamano-card"><input type="radio" name="tamano" id="t40" value="40-50 personas"/><label for="t40"><span class="t-icono">🎂</span><span class="t-nombre">40–50 personas</span><span class="t-precio">{{ precios.bizcochuelo["40-50 personas"] | int | format_miles }}</span></label></div>
+      </div>
+      <div class="tamano-grid hidden" id="tamanos-hojaldre">
+        <div class="tamano-card"><input type="radio" name="tamano" id="hoj_med" value="Mediana (10-15 personas)"/><label for="hoj_med"><span class="t-icono">🎂</span><span class="t-nombre">Mediana 10–15</span><span class="t-precio">{{ precios.hojaldre["Mediana (10-15 personas)"] | int | format_miles }}</span></label></div>
+        <div class="tamano-card"><input type="radio" name="tamano" id="hoj_gde" value="Grande (25-30 personas)"/><label for="hoj_gde"><span class="t-icono">🎂</span><span class="t-nombre">Grande 25–30</span><span class="t-precio">{{ precios.hojaldre["Grande (25-30 personas)"] | int | format_miles }}</span></label></div>
+      </div>
+      <div class="tamano-grid hidden" id="tamanos-maria-luisa">
+        <div class="tamano-card"><input type="radio" name="tamano" id="ml_med" value="Mediana (10-15 personas)"/><label for="ml_med"><span class="t-icono">🎂</span><span class="t-nombre">Mediana 10–15</span><span class="t-precio">{{ precios.maria_luisa["Mediana (10-15 personas)"] | int | format_miles }}</span></label></div>
+        <div class="tamano-card"><input type="radio" name="tamano" id="ml_gde" value="Grande (25-30 personas)"/><label for="ml_gde"><span class="t-icono">🎂</span><span class="t-nombre">Grande 25–30</span><span class="t-precio">{{ precios.maria_luisa["Grande (25-30 personas)"] | int | format_miles }}</span></label></div>
+      </div>
+    </div>
+
+    <!-- Relleno -->
+    <div class="section hidden" id="section-relleno">
+      <div class="section-title">🍮 Relleno</div>
+
+      <!-- Bizcochuelo: hasta 2 sabores -->
+      <div id="rellenos-bizcochuelo" class="hidden">
+        <p class="sub-hint">Podés elegir hasta 2 sabores</p>
+        <div class="relleno-grid">
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_ddl"      value="Dulce de leche" data-ag="ddl"      /><label for="r_ddl"><span class="r-icono">🍯</span><span class="r-nombre">Dulce de leche</span><span class="r-costo">incluido</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_chant"    value="Chantilly"     data-ag="chantilly"/><label for="r_chant"><span class="r-icono">🍦</span><span class="r-nombre">Chantilly</span><span class="r-costo">incluido</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_past"     value="Pastelera"     data-ag="pastelera"/><label for="r_past"><span class="r-icono">🥛</span><span class="r-nombre">Pastelera</span><span class="r-costo">incluido</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_avell"    value="Avellana"      data-ag="ninguno"  /><label for="r_avell"><span class="r-icono">🌰</span><span class="r-nombre">Avellana</span><span class="r-costo">sin agregado</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_cafe"     value="Café"          data-ag="ninguno"  /><label for="r_cafe"><span class="r-icono">☕</span><span class="r-nombre">Café</span><span class="r-costo">sin agregado</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_chocol"   value="Chocolina"     data-ag="ninguno"  /><label for="r_chocol"><span class="r-icono">🍪</span><span class="r-nombre">Chocolina</span><span class="r-costo">sin agregado</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="r_bonbon"   value="Bon o Bon"     data-ag="ninguno"  /><label for="r_bonbon"><span class="r-icono">🍬</span><span class="r-nombre">Bon o Bon</span><span class="r-costo">sin agregado</span></label></div>
+        </div>
+
+        <!-- Agregados (solo con 1 relleno que los tenga) -->
+        <div class="sub-box hidden slide-in" id="agregados-ddl">
+          <div class="sub-title">🍯 Agregado para Dulce de leche <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_ddl_mer"  value="Merenguitos"/><label for="ag_ddl_mer"><span class="ag-icono">🍭</span><span class="ag-nombre">Merenguitos</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_ddl_chip" value="Chips"       /><label for="ag_ddl_chip"><span class="ag-icono">🍫</span><span class="ag-nombre">Chips</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_ddl_croc" value="Crocantitos" /><label for="ag_ddl_croc"><span class="ag-icono">✨</span><span class="ag-nombre">Crocantitos</span></label></div>
+          </div>
+        </div>
+        <div class="sub-box hidden slide-in" id="agregados-chantilly">
+          <div class="sub-title">🍦 Agregado para Chantilly <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_ch_mer"  value="Merenguitos"/><label for="ag_ch_mer"><span class="ag-icono">🍭</span><span class="ag-nombre">Merenguitos</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_ch_dur"  value="Durazno"    /><label for="ag_ch_dur"><span class="ag-icono">🍑</span><span class="ag-nombre">Durazno</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_ch_chip" value="Chips"      /><label for="ag_ch_chip"><span class="ag-icono">🍫</span><span class="ag-nombre">Chips</span></label></div>
+          </div>
+        </div>
+        <div class="sub-box hidden slide-in" id="agregados-pastelera">
+          <div class="sub-title">🥛 Agregado para Pastelera <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_pastelera" id="ag_pas_dur" value="Durazno"/><label for="ag_pas_dur"><span class="ag-icono">🍑</span><span class="ag-nombre">Durazno</span></label></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hojaldre: DDL o Chantilly -->
+      <div id="rellenos-hojaldre" class="hidden">
+        <div class="relleno-grid">
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="rh_ddl"   value="Dulce de leche" data-ag="ddl"      /><label for="rh_ddl"><span class="r-icono">🍯</span><span class="r-nombre">Dulce de leche</span><span class="r-costo">incluido</span></label></div>
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="rh_chant" value="Chantilly"     data-ag="chantilly"/><label for="rh_chant"><span class="r-icono">🍦</span><span class="r-nombre">Chantilly</span><span class="r-costo">incluido</span></label></div>
+        </div>
+        <div class="sub-box hidden slide-in" id="agregados-h-ddl">
+          <div class="sub-title">🍯 Agregado para Dulce de leche <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_hddl_mer"  value="Merenguitos"/><label for="ag_hddl_mer"><span class="ag-icono">🍭</span><span class="ag-nombre">Merenguitos</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_hddl_chip" value="Chips"       /><label for="ag_hddl_chip"><span class="ag-icono">🍫</span><span class="ag-nombre">Chips</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_hddl_croc" value="Crocantitos" /><label for="ag_hddl_croc"><span class="ag-icono">✨</span><span class="ag-nombre">Crocantitos</span></label></div>
+          </div>
+        </div>
+        <div class="sub-box hidden slide-in" id="agregados-h-chantilly">
+          <div class="sub-title">🍦 Agregado para Chantilly <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_hch_mer"  value="Merenguitos"/><label for="ag_hch_mer"><span class="ag-icono">🍭</span><span class="ag-nombre">Merenguitos</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_hch_dur"  value="Durazno"    /><label for="ag_hch_dur"><span class="ag-icono">🍑</span><span class="ag-nombre">Durazno</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_chantilly" id="ag_hch_chip" value="Chips"      /><label for="ag_hch_chip"><span class="ag-icono">🍫</span><span class="ag-nombre">Chips</span></label></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maria Luisa: solo DDL -->
+      <div id="rellenos-maria-luisa" class="hidden">
+        <div class="relleno-grid">
+          <div class="relleno-card"><input type="checkbox" name="relleno" id="rml_ddl" value="Dulce de leche" data-ag="ddl"/><label for="rml_ddl"><span class="r-icono">🍯</span><span class="r-nombre">Dulce de leche</span><span class="r-costo">incluido</span></label></div>
+        </div>
+        <div class="sub-box hidden slide-in" id="agregados-ml-ddl">
+          <div class="sub-title">🍯 Agregado para Dulce de leche <span style="font-weight:300;font-size:.82rem">(opcional)</span></div>
+          <div class="agregado-grid">
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_mlddl_mer"  value="Merenguitos"/><label for="ag_mlddl_mer"><span class="ag-icono">🍭</span><span class="ag-nombre">Merenguitos</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_mlddl_chip" value="Chips"       /><label for="ag_mlddl_chip"><span class="ag-icono">🍫</span><span class="ag-nombre">Chips</span></label></div>
+            <div class="agregado-card"><input type="radio" name="agregado_ddl" id="ag_mlddl_croc" value="Crocantitos" /><label for="ag_mlddl_croc"><span class="ag-icono">✨</span><span class="ag-nombre">Crocantitos</span></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cobertura -->
+    <div class="section hidden" id="section-cobertura">
+      <div class="section-title">🎨 Cobertura</div>
+
+      <!-- Bizcochuelo: 3 opciones -->
+      <div id="cobertura-bizcochuelo" class="cobertura-grid hidden">
+        <div class="cobertura-card"><input type="radio" name="cobertura" id="cob_mer"   value="Merengue"        required/><label for="cob_mer"><span class="cob-icono">🍭</span><span class="cob-nombre">Merengue</span></label></div>
+        <div class="cobertura-card"><input type="radio" name="cobertura" id="cob_gan"   value="Ganache"         /><label for="cob_gan"><span class="cob-icono">🍫</span><span class="cob-nombre">Ganache de chocolate</span></label></div>
+        <div class="cobertura-card"><input type="radio" name="cobertura" id="cob_chant" value="Crema chantilly" /><label for="cob_chant"><span class="cob-icono">🍦</span><span class="cob-nombre">Crema chantilly</span></label></div>
+      </div>
+
+      <!-- Hojaldre y Maria Luisa: solo Merengue (se muestra automáticamente) -->
+      <div id="cobertura-solo-merengue" class="hidden">
+        <div class="cobertura-grid" style="max-width:200px">
+          <div class="cobertura-card"><input type="radio" name="cobertura" id="cob_mer2" value="Merengue" checked/><label for="cob_mer2"><span class="cob-icono">🍭</span><span class="cob-nombre">Merengue</span></label></div>
+        </div>
+        <p class="sub-hint" style="margin-top:.5rem">Esta torta lleva cobertura de merengue</p>
+      </div>
+    </div>
+
+    <!-- Decoración -->
+    <div class="section hidden" id="section-decoracion">
+      <div class="section-title">✨ Decoración</div>
+      <div class="select-wrap">
+        <select name="decoracion">
+          <option value="Crema">Crema</option>
+          <option value="Frutas frescas">Frutas frescas</option>
+          <option value="Virutas de chocolate">Virutas de chocolate</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-submit hidden" id="btn-submit">Enviar mi pedido 🎀</button>
+
+  </form>
+</div>
+
+<footer>Hecho con 💛 · Cada torta es única</footer>
+
+<script>
+// ── Helpers ─────────────────────────────────────────────────
+function show(el){ el.classList.remove('hidden'); }
+function hide(el){ el.classList.add('hidden'); }
+function toggle(el, visible){ visible ? show(el) : hide(el); }
+
+// ── Referencias ─────────────────────────────────────────────
+const secTamano     = document.getElementById('section-tamano');
+const secRelleno    = document.getElementById('section-relleno');
+const secCobertura  = document.getElementById('section-cobertura');
+const secDecoracion = document.getElementById('section-decoracion');
+const btnSubmit     = document.getElementById('btn-submit');
+
+const gridsTamano = {
+  bizcochuelo: document.getElementById('tamanos-bizcochuelo'),
+  hojaldre:    document.getElementById('tamanos-hojaldre'),
+  maria_luisa: document.getElementById('tamanos-maria-luisa'),
+};
+const gridsRelleno = {
+  bizcochuelo: document.getElementById('rellenos-bizcochuelo'),
+  hojaldre:    document.getElementById('rellenos-hojaldre'),
+  maria_luisa: document.getElementById('rellenos-maria-luisa'),
+};
+const gridsCobertura = {
+  bizcochuelo: document.getElementById('cobertura-bizcochuelo'),
+  solo_merengue: document.getElementById('cobertura-solo-merengue'),
+};
+
+// Mapa: data-ag → id del sub-box de agregados según torta actual
+let tipoActual = '';
+const agregadosMap = {
+  bizcochuelo: { ddl:'agregados-ddl', chantilly:'agregados-chantilly', pastelera:'agregados-pastelera' },
+  hojaldre:    { ddl:'agregados-h-ddl', chantilly:'agregados-h-chantilly' },
+  maria_luisa: { ddl:'agregados-ml-ddl' },
+};
+
+// ── Al elegir torta ──────────────────────────────────────────
+document.querySelectorAll('input[name="torta"]').forEach(r => {
+  r.addEventListener('change', () => {
+    const tipo  = r.dataset.tipo;
+    const valor = r.value;
+    tipoActual  = tipo === 'bizcochuelo' ? 'bizcochuelo'
+                : valor === 'Hojaldre'  ? 'hojaldre' : 'maria_luisa';
+
+    // Tamaños
+    Object.values(gridsTamano).forEach(g => { hide(g); g.querySelectorAll('input').forEach(i=>{i.required=false;i.checked=false;}); });
+    show(secTamano); show(gridsTamano[tipoActual]);
+    gridsTamano[tipoActual].querySelectorAll('input').forEach(i => i.required=true);
+
+    // Rellenos
+    resetRellenos();
+    Object.values(gridsRelleno).forEach(g => hide(g));
+    show(secRelleno); show(gridsRelleno[tipoActual]);
+
+    // Cobertura y resto ocultos hasta que elijan relleno
+    hide(secCobertura); hide(secDecoracion); hide(btnSubmit);
+  });
+});
+
+// ── Al marcar/desmarcar rellenos ────────────────────────────
+document.querySelectorAll('input[name="relleno"]').forEach(cb => {
+  cb.addEventListener('change', function(){ actualizarAgregados(); });
+});
+
+function actualizarAgregados() {
+  const marcados = [...document.querySelectorAll('input[name="relleno"]:checked')];
+
+  // Máximo 2
+  if (marcados.length > 2) { this && (this.checked = false); return; }
+
+  // Ocultar todos los agregados del tipo actual
+  const mapActual = agregadosMap[tipoActual] || {};
+  Object.values(mapActual).forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ hide(el); el.querySelectorAll('input').forEach(i=>i.checked=false); }
+  });
+
+  // Con 1 relleno: mostrar agregados si corresponde
+  if (marcados.length === 1) {
+    const ag = marcados[0].dataset.ag;
+    if (ag && ag !== 'ninguno' && mapActual[ag]) {
+      const box = document.getElementById(mapActual[ag]);
+      if(box) show(box);
+    }
+  }
+  // Con 2 rellenos: no hay agregados (ya los ocultamos arriba)
+
+  // Mostrar cobertura, decoración y botón si hay al menos 1 relleno
+  if (marcados.length >= 1) {
+    show(secCobertura);
+    // Cobertura correcta según torta
+    hide(gridsCobertura.bizcochuelo);
+    hide(gridsCobertura.solo_merengue);
+    if (tipoActual === 'bizcochuelo') {
+      show(gridsCobertura.bizcochuelo);
+      gridsCobertura.bizcochuelo.querySelector('input').required = true;
+    } else {
+      show(gridsCobertura.solo_merengue);
+    }
+    show(secDecoracion);
+    show(btnSubmit);
+  } else {
+    hide(secCobertura); hide(secDecoracion); hide(btnSubmit);
+  }
+}
+
+function resetRellenos() {
+  document.querySelectorAll('input[name="relleno"]').forEach(cb => cb.checked=false);
+  // Ocultar todos los sub-boxes de agregados
+  ['agregados-ddl','agregados-chantilly','agregados-pastelera',
+   'agregados-h-ddl','agregados-h-chantilly','agregados-ml-ddl'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el){ hide(el); el.querySelectorAll('input').forEach(i=>i.checked=false); }
+  });
+  document.querySelectorAll('input[name="cobertura"]').forEach(i=>i.checked=false);
+  hide(secCobertura); hide(secDecoracion); hide(btnSubmit);
+}
+
+// Bloquear fechas pasadas
+const hoy = new Date().toISOString().split('T')[0];
+document.querySelector('input[type="date"]').min = hoy;
+</script>
+
+</body>
+</html>

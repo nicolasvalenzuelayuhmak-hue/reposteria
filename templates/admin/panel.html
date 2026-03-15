@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin{% endblock %}
+
+{% block extra_styles %}
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  .admin-header { text-align:center; margin-bottom:2rem; animation:fadeUp 0.7s ease both; }
+  .admin-header h1 { font-family:'Playfair Display',serif; font-size:2rem; color:var(--brown); }
+  .admin-header p  { color:var(--brown-light); font-weight:300; margin-top:0.4rem; }
+  .stats { display:flex; gap:1rem; max-width:800px; margin:0 auto 2rem; flex-wrap:wrap; }
+  .stat-card {
+    flex:1; min-width:160px; background:var(--white); border-radius:16px;
+    padding:1.2rem 1.5rem; text-align:center;
+    box-shadow:0 4px 20px rgba(92,61,46,0.08); animation:fadeUp 0.7s 0.1s ease both;
+  }
+  .stat-num  { font-family:'Playfair Display',serif; font-size:2rem; color:var(--rose-dark); }
+  .stat-label{ font-size:0.8rem; color:var(--brown-light); text-transform:uppercase; letter-spacing:0.06em; }
+  .table-wrap { max-width:900px; margin:0 auto; overflow-x:auto; animation:fadeUp 0.8s 0.2s ease both; }
+  table { width:100%; border-collapse:collapse; background:var(--white); border-radius:16px; overflow:hidden; box-shadow:0 4px 20px rgba(92,61,46,0.08); }
+  thead { background:linear-gradient(135deg, var(--rose-dark), var(--brown)); color:#fff9f4; }
+  th { padding:0.9rem 1rem; text-align:left; font-family:'Playfair Display',serif; font-weight:400; font-size:0.9rem; }
+  td { padding:0.8rem 1rem; border-bottom:1px solid #f0e8e0; font-size:0.9rem; }
+  tr:last-child td { border:none; }
+  tr:hover td { background:#fdf0eb; }
+  .empty { text-align:center; padding:3rem; color:var(--brown-light); font-style:italic; }
+{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h1>📋 Panel de Pedidos</h1>
+  <p>Todos los pedidos recibidos</p>
+</div>
+
+<div class="stats">
+  <div class="stat-card">
+    <div class="stat-num">{{ pedidos|length }}</div>
+    <div class="stat-label">Pedidos totales</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">${{ total_recaudado }}</div>
+    <div class="stat-label">Total recaudado</div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  {% if pedidos %}
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Nombre</th>
+        <th>Torta</th>
+        <th>Relleno</th>
+        <th>Decoración</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pedidos|reverse %}
+      <tr>
+        <td>{{ p.get('Fecha', '-') }}</td>
+        <td><strong>{{ p.Nombre }}</strong></td>
+        <td>{{ p.Torta }}</td>
+        <td>{{ p.Relleno }}</td>
+        <td>{{ p.Decoracion }}</td>
+        <td>${{ p.get('Total', '-') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">Todavía no hay pedidos registrados 🎂</p>
+  {% endif %}
+</div>
+{% endblock %}

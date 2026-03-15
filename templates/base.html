@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Repostería{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream:       #fdf6ee;
+      --rose:        #e8b4a0;
+      --rose-dark:   #c47c62;
+      --brown:       #5c3d2e;
+      --brown-light: #8b6355;
+      --gold:        #d4a853;
+      --white:       #fff9f4;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 20% 0%,   rgba(232,180,160,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 100%, rgba(212,168,83,0.15)  0%, transparent 60%);
+      font-family: 'Lato', sans-serif;
+      color: var(--brown);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+    {% block extra_styles %}{% endblock %}
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>
