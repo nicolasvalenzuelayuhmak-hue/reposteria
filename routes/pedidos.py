@@ -82,4 +82,14 @@ def generar_link_whatsapp(pedido: dict) -> str:
         f"Turno: {pedido['Turno']}\n"
         f"Total: ${pedido['Total']}"
     )
-    return f"https://web.whatsapp.com/send?phone={numero}&text={urllib.parse.quote(mensaje)}"
+
+    texto = urllib.parse.quote(mensaje)
+    user_agent = request.headers.get("User-Agent", "").lower()
+    es_celular = any(x in user_agent for x in ["mobile", "android", "iphone"])
+
+    if es_celular:
+        return f"https://wa.me/{numero}?text={texto}"
+    else:
+        return f"https://web.whatsapp.com/send?phone={numero}&text={texto}"
+
+    #return f"https://web.whatsapp.com/send?phone={numero}&text={urllib.parse.quote(mensaje)}"
